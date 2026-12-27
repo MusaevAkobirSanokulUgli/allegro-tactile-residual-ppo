@@ -1,0 +1,641 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary physicsSettings = {
+            bool "/physics/updateParticlesToUsd" = 0
+            bool "/physics/updateToUsd" = 0
+            bool "/physics/updateVelocitiesToUsd" = 0
+        }
+    }
+    endTimeCode = 1000000.0000000001
+    metersPerUnit = 1
+    startTimeCode = 0
+    timeCodesPerSecond = 30
+    upAxis = "Z"
+)
+
+over "Render" (
+    hide_in_stage_window = true
+)
+{
+}
+
+def Scope "Replicator"
+{
+    def OmniGraph "SDGPipeline"
+    {
+        token evaluationMode = "Automatic"
+        token evaluator:type = "execution"
+        token fabricCacheBacking = "Shared"
+        int2 fileFormatVersion = (1, 9)
+        custom int64 graph:variable:globalSeed (
+            customData = {
+                token scope = "private"
+            }
+            displayName = "globalSeed"
+        )
+        token pipelineStage = "pipelineStageSimulation"
+    }
+}
+
+def PhysicsScene "physicsScene" (
+    prepend apiSchemas = ["PhysxSceneAPI", "MaterialBindingAPI"]
+)
+{
+    rel material:binding:physics = </physicsScene/defaultMaterial> (
+        bindMaterialAs = "strongerThanDescendants"
+    )
+    vector3f physics:gravityDirection = (0, 0, -1)
+    float physics:gravityMagnitude = 9.81
+    float physxScene:bounceThreshold = 0.2
+    uniform token physxScene:broadphaseType = "GPU"
+    bool physxScene:enableCCD = 0
+    bool physxScene:enableEnhancedDeterminism = 0
+    bool physxScene:enableGPUDynamics = 1
+    bool physxScene:enableSceneQuerySupport = 0
+    bool physxScene:enableStabilization = 1
+    float physxScene:frictionCorrelationDistance = 0.025
+    float physxScene:frictionOffsetThreshold = 0.04
+    uint physxScene:gpuCollisionStackSize = 67108864
+    uint physxScene:gpuFoundLostAggregatePairsCapacity = 33554432
+    uint physxScene:gpuFoundLostPairsCapacity = 2097152
+    uint physxScene:gpuHeapCapacity = 67108864
+    uint physxScene:gpuMaxNumPartitions = 8
+    uint physxScene:gpuMaxParticleContacts = 1048576
+    uint physxScene:gpuMaxRigidContactCount = 8388608
+    uint physxScene:gpuMaxRigidPatchCount = 163840
+    uint physxScene:gpuMaxSoftBodyContacts = 1048576
+    uint64 physxScene:gpuTempBufferCapacity = 16777216
+    uint physxScene:gpuTotalAggregatePairsCapacity = 2097152
+    uniform uint physxScene:maxPositionIterationCount = 255
+    uniform uint physxScene:maxVelocityIterationCount = 255
+    uniform uint physxScene:minPositionIterationCount = 1
+    uniform uint physxScene:minVelocityIterationCount = 0
+    uniform token physxScene:solverType = "TGS"
+    uint physxScene:timeStepsPerSecond = 120
+
+    def Material "defaultMaterial" (
+        prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+    )
+    {
+        float physics:dynamicFriction = 1
+        float physics:restitution = 0
+        float physics:staticFriction = 1
+        float physxMaterial:compliantContactDamping = 0
+        float physxMaterial:compliantContactStiffness = 0
+        uniform token physxMaterial:frictionCombineMode = "average"
+        bool physxMaterial:improvePatchFriction = 1
+        uniform token physxMaterial:restitutionCombineMode = "average"
+    }
+}
+
+def "World"
+{
+    def Scope "envs"
+    {
+        def Xform "env_0"
+        {
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def Xform "Robot" (
+                prepend references = @/opt/isaacsim_assets/Assets/Isaac/4.5/Isaac/Robots/AllegroHand/allegro_hand.usd@
+            )
+            {
+                bool physxArticulation:enabledSelfCollisions = 1
+                float physxArticulation:sleepThreshold = 0.005
+                int physxArticulation:solverPositionIterationCount = 8
+                int physxArticulation:solverVelocityIterationCount = 0
+                float physxArticulation:stabilizationThreshold = 0.0005
+                float physxRigidBody:sleepThreshold = 0
+                quatd xformOp:orient = (0.25755101442337036, 0.2830449938774109, 0.6833299994468689, -0.6217820048332214)
+                double3 xformOp:translate = (0, 0, 0.5)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                over "allegro_mount" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "palm_link" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "index_link_0" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "index_link_1" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "index_link_2" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "index_link_3" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "middle_link_0" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "middle_link_1" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "middle_link_2" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "middle_link_3" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "middle_biotac_tip" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "ring_link_0" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "ring_link_1" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "ring_link_2" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "ring_link_3" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "ring_biotac_tip" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "thumb_link_0" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "thumb_link_1" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "thumb_link_2" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "thumb_link_3" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+
+                over "thumb_biotac_tip" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI", "PhysxContactReportAPI"]
+                )
+                {
+                    float physxContactReport:threshold = 1
+                    float physxRigidBody:angularDamping = 0.01
+                    bool physxRigidBody:disableGravity = 1
+                    bool physxRigidBody:enableGyroscopicForces = 0
+                    float physxRigidBody:maxAngularVelocity = 3666.93
+                    float physxRigidBody:maxContactImpulse = 1e32
+                    float physxRigidBody:maxDepenetrationVelocity = 1000
+                    float physxRigidBody:maxLinearVelocity = 1000
+                    bool physxRigidBody:retainAccelerations = 0
+                }
+            }
+
+            def Xform "object" (
+                prepend references = @/opt/isaacsim_assets/Assets/Isaac/4.5/Isaac/Props/Blocks/DexCube/dex_cube_instanceable.usd@
+            )
+            {
+                float physics:density = 400
+                bool physics:kinematicEnabled = 0
+                bool physxRigidBody:disableGravity = 0
+                bool physxRigidBody:enableGyroscopicForces = 1
+                float physxRigidBody:maxDepenetrationVelocity = 1000
+                float physxRigidBody:sleepThreshold = 0.005
+                int physxRigidBody:solverPositionIterationCount = 8
+                int physxRigidBody:solverVelocityIterationCount = 0
+                float physxRigidBody:stabilizationThreshold = 0.0025
+                quatd xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.2000000476837158, 1.2000000476837158, 1.2000000476837158)
+                double3 xformOp:translate = (0, -0.17000000178813934, 0.5600000023841858)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+        }
+    }
+
+    def Xform "ground" (
+        prepend references = @/opt/isaacsim_assets/Assets/Isaac/4.5/Isaac/Environments/Grid/default_environment.usd@
+    )
+    {
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def Material "physicsMaterial" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.5
+            float physics:restitution = 0
+            float physics:staticFriction = 0.5
+            float physxMaterial:compliantContactDamping = 0
+            float physxMaterial:compliantContactStiffness = 0
+            uniform token physxMaterial:frictionCombineMode = "average"
+            bool physxMaterial:improvePatchFriction = 1
+            uniform token physxMaterial:restitutionCombineMode = "average"
+        }
+
+        over "GroundPlane"
+        {
+            over "CollisionPlane" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </World/ground/physicsMaterial> (
+                    bindMaterialAs = "strongerThanDescendants"
+                )
+            }
+        }
+
+        over "Environment"
+        {
+            float3 xformOp:scale = (1, 1, 1)
+        }
+
+        over "Looks"
+        {
+            over "theGrid"
+            {
+                over "Shader"
+                {
+                    color3f inputs:diffuse_tint = (0, 0, 0)
+                }
+            }
+        }
+
+        over "SphereLight"
+        {
+            token visibility = "invisible"
+        }
+    }
+
+    def DomeLight "Light"
+    {
+        color3f inputs:color = (0.75, 0.75, 0.75)
+        float inputs:colorTemperature = 6500
+        bool inputs:enableColorTemperature = 0
+        float inputs:exposure = 0
+        float inputs:intensity = 2000
+        bool inputs:normalize = 0
+        asset inputs:texture:file
+        token inputs:texture:format = "automatic"
+        bool visibleInPrimaryRay = 1
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+
+    def Cylinder "MountColumn" (
+        customData = {
+            string role = "visual representation of the fixed hand anchor; no added collision surface"
+        }
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.47
+        color3f[] primvars:displayColor = [(0.18, 0.23, 0.26)]
+        double radius = 0.025
+        double3 xformOp:translate = (0, 0, 0.235)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "MountFlange" (
+        customData = {
+            string role = "visual representation of the fixed hand anchor; no added collision surface"
+        }
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.03
+        color3f[] primvars:displayColor = [(0.18, 0.23, 0.26)]
+        double radius = 0.05
+        double3 xformOp:translate = (0, 0, 0.485)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "MountFoot" (
+        customData = {
+            string role = "visual representation of the fixed hand anchor; no added collision surface"
+        }
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.025
+        color3f[] primvars:displayColor = [(0.18, 0.23, 0.26)]
+        double radius = 0.09
+        double3 xformOp:translate = (0, 0, 0.0125)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Camera "TactileOverview"
+    {
+        custom token cameraProjectionType (
+            allowedTokens = ["pinhole", "fisheyeOrthographic", "fisheyeEquidistant", "fisheyeEquisolid", "fisheyePolynomial", "fisheyeSpherical", "fisheyeKannalaBrandtK3", "fisheyeRadTanThinPrism", "omniDirectionalStereo"]
+        )
+        float2 clippingRange = (0.01, 100)
+        float focalLength = 25
+        custom float fthetaCx
+        custom float fthetaCy
+        custom float fthetaHeight
+        custom float fthetaMaxFov
+        custom float fthetaPolyA
+        custom float fthetaPolyB
+        custom float fthetaPolyC
+        custom float fthetaPolyD
+        custom float fthetaPolyE
+        custom float fthetaWidth
+        float horizontalAperture = 20.955
+        float verticalAperture = 13.096875
+        quatd xformOp:orient = (0.8890690207481384, 0.30605050921440125, 0.11080558598041534, 0.32188737392425537)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0.25, -0.44999998807907104, 1.0499999523162842)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+}
+
+def "Visuals"
+{
+    def PointInstancer "goal_marker"
+    {
+        quath[] orientations = [(0.784668, -0.0750122, -0.503906, 0.352539)]
+        point3f[] positions = [(-0.2, -0.45, 0.68)]
+        int[] protoIndices = [0]
+        prepend rel prototypes = </Visuals/goal_marker/goal>
+
+        def Xform "goal" (
+            delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI"]
+            prepend references = @/opt/isaacsim_assets/Assets/Isaac/4.5/Isaac/Props/Blocks/DexCube/dex_cube_instanceable.usd@
+        )
+        {
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1.2000000476837158, 1.2000000476837158, 1.2000000476837158)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            over "visuals" (
+                instanceable = false
+            )
+            {
+                over "visuals" (
+                    delete apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI", "PhysxConvexDecompositionCollisionAPI", "PhysxTriangleMeshSimplificationCollisionAPI", "PhysxTriangleMeshCollisionAPI", "PhysxCookedDataAPI:convexHull", "PhysxCookedDataAPI:convexDecomposition", "PhysxCookedDataAPI:triangleMesh", "PhysxCookedDataAPI:clothConstaint"]
+                )
+                {
+                    bool primvars:invisibleToSecondaryRays = 1
+                }
+            }
+
+            over "collisions" (
+                instanceable = false
+            )
+            {
+                over "collisions" (
+                    delete apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysxCookedDataAPI:convexHull", "PhysxCookedDataAPI:convexDecomposition", "PhysxCookedDataAPI:triangleMesh", "PhysxCookedDataAPI:clothConstaint"]
+                )
+                {
+                    bool primvars:invisibleToSecondaryRays = 1
+                }
+            }
+        }
+    }
+}
+

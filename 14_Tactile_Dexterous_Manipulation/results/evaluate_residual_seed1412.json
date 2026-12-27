@@ -1,0 +1,39 @@
+{
+  "trials": [
+    {
+      "episode": 0,
+      "env": 0,
+      "survived": true,
+      "held_goal_frames": 19,
+      "final_angle_rad": 0.2372896373271942,
+      "peak_fingertip_contact_N": 34.131954193115234,
+      "success": true
+    },
+    {
+      "episode": 1,
+      "env": 0,
+      "survived": true,
+      "held_goal_frames": 27,
+      "final_angle_rad": 0.14401599764823914,
+      "peak_fingertip_contact_N": 36.269203186035156,
+      "success": true
+    },
+    {
+      "episode": 2,
+      "env": 0,
+      "survived": true,
+      "held_goal_frames": 48,
+      "final_angle_rad": 0.12709064781665802,
+      "peak_fingertip_contact_N": 43.74674606323242,
+      "success": true
+    }
+  ],
+  "sensor_bodies": [
+    "index_link_3",
+    "middle_link_3",
+    "ring_link_3",
+    "thumb_link_3"
+  ],
+  "seed": 1412,
+  "success_definition": "survive 7s and hold orientation within 0.25rad for >=0.5s at least once"
+}

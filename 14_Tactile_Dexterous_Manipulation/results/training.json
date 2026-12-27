@@ -1,0 +1,42 @@
+{
+  "iterations": 300,
+  "num_envs": 128,
+  "seed": 1410,
+  "transitions": 921600,
+  "seconds": 395.45634722709656,
+  "base_actor": "frozen NVIDIA pretrained 124-input actor",
+  "trained_module": "136-input contact-aware residual PPO; action gain 0.10",
+  "config": {
+    "num_steps_per_env": 24,
+    "save_interval": 100,
+    "empirical_normalization": true,
+    "policy": {
+      "init_noise_std": 0.2,
+      "actor_hidden_dims": [
+        256,
+        128
+      ],
+      "critic_hidden_dims": [
+        256,
+        128
+      ],
+      "activation": "elu"
+    },
+    "algorithm": {
+      "value_loss_coef": 1.0,
+      "use_clipped_value_loss": true,
+      "clip_param": 0.2,
+      "entropy_coef": 0.001,
+      "num_learning_epochs": 4,
+      "num_mini_batches": 4,
+      "learning_rate": 0.0001,
+      "schedule": "adaptive",
+      "gamma": 0.99,
+      "lam": 0.95,
+      "desired_kl": 0.01,
+      "max_grad_norm": 1.0
+    },
+    "logger": "tensorboard",
+    "seed": 1410
+  }
+}
