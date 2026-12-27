@@ -2,9 +2,9 @@
 
 An Allegro Hand rotates a cube in its palm to a target orientation. A residual PPO policy adds fingertip contact forces on top of a frozen pretrained controller, and an ablation checks whether touch actually helps.
 
-[![Demo](media/demo.gif)](14_Tactile_Dexterous_Manipulation/videos/tactile_residual.mp4)
+[![Demo](media/demo.gif)](https://cdn.jsdelivr.net/gh/MusaevAkobirSanokulUgli/allegro-tactile-residual-ppo@main/14_Tactile_Dexterous_Manipulation/videos/tactile_residual.mp4)
 
-**[Watch the full video](14_Tactile_Dexterous_Manipulation/videos/tactile_residual.mp4)**
+**[Watch the full video](https://cdn.jsdelivr.net/gh/MusaevAkobirSanokulUgli/allegro-tactile-residual-ppo@main/14_Tactile_Dexterous_Manipulation/videos/tactile_residual.mp4)**
 
 ![Isaac Sim](https://img.shields.io/badge/Isaac_Sim-4.5-76B900) ![Python](https://img.shields.io/badge/Python-3-3776AB) ![Validation](https://img.shields.io/badge/validation-simulation-555)
 
